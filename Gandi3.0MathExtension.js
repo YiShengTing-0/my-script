@@ -71,7 +71,59 @@
 
         // 可扩展槽提示
         addNum: 'add a number',
-        removeNum: 'remove a number'
+        removeNum: 'remove a number',
+
+        // 复数
+        groupComplex: 'Complex Numbers',
+        cMake: 'complex [R] + [I]i',
+        cReal: 'real part of [Z]',
+        cImag: 'imaginary part of [Z]',
+        cAdd: 'complex sum [A] + [B]',
+        cSub: 'complex difference [A] - [B]',
+        cMul: 'complex product [A] × [B]',
+        cDiv: 'complex quotient [A] ÷ [B]',
+        cAbs: 'magnitude of [Z]',
+        cConj: 'conjugate of [Z]',
+        cArg: 'argument of [Z] (degrees)',
+        cSqrt: 'square root of [Z] (principal)',
+        cPow: '[Z] to the power [N]',
+
+        // 向量
+        groupVector: 'Vectors (2D)',
+        vMake: 'vector ([X],[Y])',
+        vX: 'x component of [V]',
+        vY: 'y component of [V]',
+        vAdd: 'vector sum [A] + [B]',
+        vSub: 'vector difference [A] - [B]',
+        vScale: 'scale vector [V] by [K]',
+        vDot: 'dot product of [A] and [B]',
+        vCross: '2D cross product (z) of [A] and [B]',
+        vLen: 'length of vector [V]',
+        vAngle: 'angle between [A] and [B] (degrees)',
+        vNorm: 'unit vector of [V]',
+        vRotate: 'rotate [V] by [D] degrees',
+
+        // 几何
+        groupGeometry: 'Geometry Formulas',
+        circleArea: 'area of circle radius [R]',
+        circleCirc: 'circumference of circle radius [R]',
+        triArea: 'area of triangle base [B] height [H]',
+        heron: "Heron area of triangle sides [A],[B],[C]",
+        sphereVol: 'volume of sphere radius [R]',
+        sphereArea: 'surface area of sphere radius [R]',
+
+        // 概率与高级统计
+        groupProb: 'Probability & Advanced Stats',
+        mode: 'mode [EXPAND:NUMS]',
+        rangeOf: 'range (max-min) [EXPAND:NUMS]',
+        geoMean: 'geometric mean [EXPAND:NUMS]',
+        harMean: 'harmonic mean [EXPAND:NUMS]',
+        weightedPick: 'weighted pick [EXPAND:PAIRS]',
+        gaussian: 'Gaussian random with mean [M] and std dev [S]',
+        exponential: 'exponential random with mean [M]',
+        weightLabel: 'weight',
+        optionDefault: 'Option',
+        noMode: 'no repeated value'
     };
 
     Scratch.translate.setup({
@@ -346,6 +398,298 @@
                         opcode: 'e',
                         blockType: BlockType.REPORTER,
                         text: t('e', '自然常数 e')
+                    },
+
+                    // ---------- 复数运算（a+bi 文本表示） ----------
+                    `---${t('groupComplex', '复数运算')}|fold-closed`,
+                    {
+                        opcode: 'cMake',
+                        blockType: BlockType.REPORTER,
+                        text: t('cMake', '复数 [R] + [I]i'),
+                        arguments: {R: num(3), I: num(4)}
+                    },
+                    {
+                        opcode: 'cReal',
+                        blockType: BlockType.REPORTER,
+                        text: t('cReal', '[Z] 的实部'),
+                        arguments: {Z: {type: ArgumentType.STRING, defaultValue: '3+4i'}}
+                    },
+                    {
+                        opcode: 'cImag',
+                        blockType: BlockType.REPORTER,
+                        text: t('cImag', '[Z] 的虚部'),
+                        arguments: {Z: {type: ArgumentType.STRING, defaultValue: '3+4i'}}
+                    },
+                    {
+                        opcode: 'cAdd',
+                        blockType: BlockType.REPORTER,
+                        text: t('cAdd', '复数和 [A] + [B]'),
+                        arguments: {
+                            A: {type: ArgumentType.STRING, defaultValue: '1+2i'},
+                            B: {type: ArgumentType.STRING, defaultValue: '3-4i'}
+                        }
+                    },
+                    {
+                        opcode: 'cSub',
+                        blockType: BlockType.REPORTER,
+                        text: t('cSub', '复数差 [A] - [B]'),
+                        arguments: {
+                            A: {type: ArgumentType.STRING, defaultValue: '5+2i'},
+                            B: {type: ArgumentType.STRING, defaultValue: '1+4i'}
+                        }
+                    },
+                    {
+                        opcode: 'cMul',
+                        blockType: BlockType.REPORTER,
+                        text: t('cMul', '复数积 [A] × [B]'),
+                        arguments: {
+                            A: {type: ArgumentType.STRING, defaultValue: '1+2i'},
+                            B: {type: ArgumentType.STRING, defaultValue: '3+4i'}
+                        }
+                    },
+                    {
+                        opcode: 'cDiv',
+                        blockType: BlockType.REPORTER,
+                        text: t('cDiv', '复数商 [A] ÷ [B]'),
+                        arguments: {
+                            A: {type: ArgumentType.STRING, defaultValue: '1+2i'},
+                            B: {type: ArgumentType.STRING, defaultValue: '3+4i'}
+                        }
+                    },
+                    {
+                        opcode: 'cAbs',
+                        blockType: BlockType.REPORTER,
+                        text: t('cAbs', '复数 [Z] 的模'),
+                        arguments: {Z: {type: ArgumentType.STRING, defaultValue: '3+4i'}}
+                    },
+                    {
+                        opcode: 'cConj',
+                        blockType: BlockType.REPORTER,
+                        text: t('cConj', '[Z] 的共轭复数'),
+                        arguments: {Z: {type: ArgumentType.STRING, defaultValue: '3+4i'}}
+                    },
+                    {
+                        opcode: 'cArg',
+                        blockType: BlockType.REPORTER,
+                        text: t('cArg', '[Z] 的辐角（度）'),
+                        arguments: {Z: {type: ArgumentType.STRING, defaultValue: '1+i'}}
+                    },
+                    {
+                        opcode: 'cSqrt',
+                        blockType: BlockType.REPORTER,
+                        text: t('cSqrt', '[Z] 的平方根（主根）'),
+                        arguments: {Z: {type: ArgumentType.STRING, defaultValue: '3+4i'}}
+                    },
+                    {
+                        opcode: 'cPow',
+                        blockType: BlockType.REPORTER,
+                        text: t('cPow', '[Z] 的 [N] 次方'),
+                        arguments: {
+                            Z: {type: ArgumentType.STRING, defaultValue: '1+i'},
+                            N: num(2)
+                        }
+                    },
+
+                    // ---------- 二维向量（"x,y" 文本表示） ----------
+                    `---${t('groupVector', '向量运算（二维）')}|fold-closed`,
+                    {
+                        opcode: 'vMake',
+                        blockType: BlockType.REPORTER,
+                        text: t('vMake', '向量 ([X],[Y])'),
+                        arguments: {X: num(3), Y: num(4)}
+                    },
+                    {
+                        opcode: 'vX',
+                        blockType: BlockType.REPORTER,
+                        text: t('vX', '向量 [V] 的 x 分量'),
+                        arguments: {V: {type: ArgumentType.STRING, defaultValue: '3,4'}}
+                    },
+                    {
+                        opcode: 'vY',
+                        blockType: BlockType.REPORTER,
+                        text: t('vY', '向量 [V] 的 y 分量'),
+                        arguments: {V: {type: ArgumentType.STRING, defaultValue: '3,4'}}
+                    },
+                    {
+                        opcode: 'vAdd',
+                        blockType: BlockType.REPORTER,
+                        text: t('vAdd', '向量和 [A] + [B]'),
+                        arguments: {
+                            A: {type: ArgumentType.STRING, defaultValue: '1,2'},
+                            B: {type: ArgumentType.STRING, defaultValue: '3,4'}
+                        }
+                    },
+                    {
+                        opcode: 'vSub',
+                        blockType: BlockType.REPORTER,
+                        text: t('vSub', '向量差 [A] - [B]'),
+                        arguments: {
+                            A: {type: ArgumentType.STRING, defaultValue: '5,2'},
+                            B: {type: ArgumentType.STRING, defaultValue: '1,4'}
+                        }
+                    },
+                    {
+                        opcode: 'vScale',
+                        blockType: BlockType.REPORTER,
+                        text: t('vScale', '向量 [V] 乘倍数 [K]'),
+                        arguments: {
+                            V: {type: ArgumentType.STRING, defaultValue: '3,4'},
+                            K: num(2)
+                        }
+                    },
+                    {
+                        opcode: 'vDot',
+                        blockType: BlockType.REPORTER,
+                        text: t('vDot', '[A] 与 [B] 的点积'),
+                        arguments: {
+                            A: {type: ArgumentType.STRING, defaultValue: '1,2'},
+                            B: {type: ArgumentType.STRING, defaultValue: '3,4'}
+                        }
+                    },
+                    {
+                        opcode: 'vCross',
+                        blockType: BlockType.REPORTER,
+                        text: t('vCross', '[A] 与 [B] 的叉积（二维 z 分量）'),
+                        arguments: {
+                            A: {type: ArgumentType.STRING, defaultValue: '1,0'},
+                            B: {type: ArgumentType.STRING, defaultValue: '0,1'}
+                        }
+                    },
+                    {
+                        opcode: 'vLen',
+                        blockType: BlockType.REPORTER,
+                        text: t('vLen', '向量 [V] 的长度'),
+                        arguments: {V: {type: ArgumentType.STRING, defaultValue: '3,4'}}
+                    },
+                    {
+                        opcode: 'vAngle',
+                        blockType: BlockType.REPORTER,
+                        text: t('vAngle', '[A] 与 [B] 的夹角（度）'),
+                        arguments: {
+                            A: {type: ArgumentType.STRING, defaultValue: '1,0'},
+                            B: {type: ArgumentType.STRING, defaultValue: '0,1'}
+                        }
+                    },
+                    {
+                        opcode: 'vNorm',
+                        blockType: BlockType.REPORTER,
+                        text: t('vNorm', '[V] 的单位向量'),
+                        arguments: {V: {type: ArgumentType.STRING, defaultValue: '3,4'}}
+                    },
+                    {
+                        opcode: 'vRotate',
+                        blockType: BlockType.REPORTER,
+                        text: t('vRotate', '向量 [V] 旋转 [D] 度'),
+                        arguments: {
+                            V: {type: ArgumentType.STRING, defaultValue: '1,0'},
+                            D: num(90)
+                        }
+                    },
+
+                    // ---------- 几何公式 ----------
+                    `---${t('groupGeometry', '几何公式')}|fold-closed`,
+                    {
+                        opcode: 'circleArea',
+                        blockType: BlockType.REPORTER,
+                        text: t('circleArea', '半径 [R] 的圆面积'),
+                        arguments: {R: num(5)}
+                    },
+                    {
+                        opcode: 'circleCirc',
+                        blockType: BlockType.REPORTER,
+                        text: t('circleCirc', '半径 [R] 的圆周长'),
+                        arguments: {R: num(5)}
+                    },
+                    {
+                        opcode: 'triArea',
+                        blockType: BlockType.REPORTER,
+                        text: t('triArea', '底 [B] 高 [H] 的三角形面积'),
+                        arguments: {B: num(6), H: num(4)}
+                    },
+                    {
+                        opcode: 'heron',
+                        blockType: BlockType.REPORTER,
+                        text: t('heron', '三边 [A]、[B]、[C] 的三角形面积（海伦公式）'),
+                        arguments: {A: num(3), B: num(4), C: num(5)}
+                    },
+                    {
+                        opcode: 'sphereVol',
+                        blockType: BlockType.REPORTER,
+                        text: t('sphereVol', '半径 [R] 的球体积'),
+                        arguments: {R: num(5)}
+                    },
+                    {
+                        opcode: 'sphereArea',
+                        blockType: BlockType.REPORTER,
+                        text: t('sphereArea', '半径 [R] 的球表面积'),
+                        arguments: {R: num(5)}
+                    },
+
+                    // ---------- 概率与高级统计 ----------
+                    `---${t('groupProb', '概率与高级统计')}|fold-closed`,
+                    {
+                        opcode: 'mode',
+                        blockType: BlockType.REPORTER,
+                        text: t('mode', '众数 [EXPAND:NUMS]'),
+                        arguments: {},
+                        expandable: numberExpandable(4)
+                    },
+                    {
+                        opcode: 'rangeOf',
+                        blockType: BlockType.REPORTER,
+                        text: t('rangeOf', '极差（最大值减最小值）[EXPAND:NUMS]'),
+                        arguments: {},
+                        expandable: numberExpandable(3)
+                    },
+                    {
+                        opcode: 'geoMean',
+                        blockType: BlockType.REPORTER,
+                        text: t('geoMean', '几何平均数 [EXPAND:NUMS]'),
+                        arguments: {},
+                        expandable: numberExpandable(3)
+                    },
+                    {
+                        opcode: 'harMean',
+                        blockType: BlockType.REPORTER,
+                        text: t('harMean', '调和平均数 [EXPAND:NUMS]'),
+                        arguments: {},
+                        expandable: numberExpandable(3)
+                    },
+                    {
+                        opcode: 'weightedPick',
+                        blockType: BlockType.REPORTER,
+                        text: t('weightedPick', '按权重随机抽取 [EXPAND:PAIRS]'),
+                        arguments: {},
+                        expandable: {
+                            id: 'PAIRS',
+                            slot: [
+                                {
+                                    name: 'ITEM',
+                                    type: ArgumentType.STRING,
+                                    defaultValue: i => `${t('optionDefault', '选项')}${i}`
+                                },
+                                {text: t('weightLabel', '权重')},
+                                {name: 'W', type: ArgumentType.NUMBER, defaultValue: 1}
+                            ],
+                            between: '；',
+                            min: 1,
+                            max: 30,
+                            start: 2,
+                            addTooltip: t('addNum', '添加一项'),
+                            removeTooltip: t('removeNum', '删除一项')
+                        }
+                    },
+                    {
+                        opcode: 'gaussian',
+                        blockType: BlockType.REPORTER,
+                        text: t('gaussian', '均值 [M]、标准差 [S] 的正态随机数'),
+                        arguments: {M: num(0), S: num(1)}
+                    },
+                    {
+                        opcode: 'exponential',
+                        blockType: BlockType.REPORTER,
+                        text: t('exponential', '均值为 [M] 的指数分布随机数'),
+                        arguments: {M: num(1)}
                     }
                 ]
             };
@@ -659,6 +1003,365 @@
 
         e () {
             return Math.E;
+        }
+
+        // ============ 通用文本格式化（复数 / 向量共用） ============
+
+        // 最多保留 12 位有效数字，消除 0.30000000000000004 一类浮点尾差。
+        _fmtScalar (x) {
+            if (!Number.isFinite(x)) return 'NaN';
+            return String(parseFloat(x.toPrecision(12)));
+        }
+
+        // 把相对整体极小的残差归零（如 1e-16），避免显示 "-0"。
+        _cleanComponent (x, scale) {
+            if (!Number.isFinite(x)) return x;
+            if (Math.abs(x) < 1e-10 * scale) return 0;
+            return x;
+        }
+
+        // ============ 复数（"a+bi" 文本） ============
+
+        _parseComplex (value) {
+            if (typeof value === 'number') {
+                return Number.isFinite(value) ? {re: value, im: 0} : null;
+            }
+            const s = Cast.toString(value).trim().replace(/\s+/g, '').replace(/I/g, 'i');
+            if (s === '') return null;
+            // 无整体符号的数字核心；指数部分（e-3）自带的符号由核心吃掉。
+            const core = '(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?';
+            let m;
+
+            m = s.match(new RegExp(`^([+-]?${core})$`)); // 纯实数
+            if (m) return {re: parseFloat(m[1]), im: 0};
+
+            m = s.match(new RegExp(`^([+-])?(${core})?i$`)); // 纯虚数 i / -4i / +3i
+            if (m) {
+                const sign = m[1] === '-' ? -1 : 1;
+                const coef = m[2] === undefined ? 1 : parseFloat(m[2]);
+                return {re: 0, im: sign * coef};
+            }
+
+            // 实部 ± 虚部，如 3+4i、-3-4i、3+i
+            m = s.match(new RegExp(`^([+-]?${core})([+-])(${core})?i$`));
+            if (m) {
+                const re = parseFloat(m[1]);
+                const sign = m[2] === '-' ? -1 : 1;
+                const coef = m[3] === undefined ? 1 : parseFloat(m[3]);
+                return {re, im: sign * coef};
+            }
+            return null;
+        }
+
+        _formatComplex (re, im) {
+            if (!Number.isFinite(re) || !Number.isFinite(im)) return 'NaN';
+            const scale = Math.max(1, Math.abs(re), Math.abs(im));
+            re = this._cleanComponent(re, scale);
+            im = this._cleanComponent(im, scale);
+            if (im === 0) return this._fmtScalar(re);
+            const coef = Math.abs(im) === 1 ? '' : this._fmtScalar(Math.abs(im));
+            if (re === 0) return `${im < 0 ? '-' : ''}${coef}i`;
+            return `${this._fmtScalar(re)}${im < 0 ? '-' : '+'}${coef}i`;
+        }
+
+        // 二元复数运算统一入口：解析失败返回空文本，不抛异常。
+        _complexBinary (args, fn) {
+            const a = this._parseComplex(args.A);
+            const b = this._parseComplex(args.B);
+            if (!a || !b) return '';
+            const r = fn(a, b);
+            return this._formatComplex(r.re, r.im);
+        }
+
+        cMake (args) {
+            return this._formatComplex(this._n(args, 'R'), this._n(args, 'I'));
+        }
+
+        cReal (args) {
+            const z = this._parseComplex(args.Z);
+            return z ? z.re : NaN;
+        }
+
+        cImag (args) {
+            const z = this._parseComplex(args.Z);
+            return z ? z.im : NaN;
+        }
+
+        cAdd (args) {
+            return this._complexBinary(args, (a, b) => ({re: a.re + b.re, im: a.im + b.im}));
+        }
+
+        cSub (args) {
+            return this._complexBinary(args, (a, b) => ({re: a.re - b.re, im: a.im - b.im}));
+        }
+
+        cMul (args) {
+            return this._complexBinary(args, (a, b) => ({
+                re: a.re * b.re - a.im * b.im,
+                im: a.re * b.im + a.im * b.re
+            }));
+        }
+
+        cDiv (args) {
+            return this._complexBinary(args, (a, b) => {
+                const den = b.re * b.re + b.im * b.im;
+                if (den === 0) return {re: NaN, im: NaN};
+                return {
+                    re: (a.re * b.re + a.im * b.im) / den,
+                    im: (a.im * b.re - a.re * b.im) / den
+                };
+            });
+        }
+
+        cAbs (args) {
+            const z = this._parseComplex(args.Z);
+            return z ? Math.hypot(z.re, z.im) : NaN;
+        }
+
+        cConj (args) {
+            const z = this._parseComplex(args.Z);
+            return z ? this._formatComplex(z.re, -z.im) : '';
+        }
+
+        cArg (args) {
+            const z = this._parseComplex(args.Z);
+            if (!z || (z.re === 0 && z.im === 0)) return NaN;
+            return (Math.atan2(z.im, z.re) * 180) / Math.PI;
+        }
+
+        cSqrt (args) {
+            const z = this._parseComplex(args.Z);
+            if (!z) return '';
+            const {re: a, im: b} = z;
+            const r = Math.hypot(a, b);
+            let im = Math.sqrt(Math.max(0, (r - a) / 2));
+            if (b < 0) im = -im;
+            const re = Math.sqrt(Math.max(0, (r + a) / 2));
+            return this._formatComplex(re, im);
+        }
+
+        cPow (args) {
+            const z = this._parseComplex(args.Z);
+            if (!z) return '';
+            const n = this._n(args, 'N');
+            const r = Math.hypot(z.re, z.im);
+            if (r === 0) {
+                if (n < 0) return 'NaN';
+                return this._formatComplex(n === 0 ? 1 : 0, 0);
+            }
+            const theta = Math.atan2(z.im, z.re);
+            const rn = Math.pow(r, n);
+            return this._formatComplex(rn * Math.cos(n * theta), rn * Math.sin(n * theta));
+        }
+
+        // ============ 二维向量（"x,y" 文本） ============
+
+        _parseVec (value) {
+            const parts = Cast.toString(value)
+                .split(/[,，;；\s]+/)
+                .filter(p => p !== '');
+            if (parts.length < 2) return null;
+            return {x: Cast.toNumber(parts[0]), y: Cast.toNumber(parts[1])};
+        }
+
+        _formatVec (x, y) {
+            return `${this._fmtScalar(x)},${this._fmtScalar(y)}`;
+        }
+
+        _vectorBinary (args, fn) {
+            const a = this._parseVec(args.A);
+            const b = this._parseVec(args.B);
+            if (!a || !b) return '';
+            const r = fn(a, b);
+            return typeof r === 'number' ? r : this._formatVec(r.x, r.y);
+        }
+
+        vMake (args) {
+            return this._formatVec(this._n(args, 'X'), this._n(args, 'Y'));
+        }
+
+        vX (args) {
+            const v = this._parseVec(args.V);
+            return v ? v.x : NaN;
+        }
+
+        vY (args) {
+            const v = this._parseVec(args.V);
+            return v ? v.y : NaN;
+        }
+
+        vAdd (args) {
+            return this._vectorBinary(args, (a, b) => ({x: a.x + b.x, y: a.y + b.y}));
+        }
+
+        vSub (args) {
+            return this._vectorBinary(args, (a, b) => ({x: a.x - b.x, y: a.y - b.y}));
+        }
+
+        vScale (args) {
+            const v = this._parseVec(args.V);
+            if (!v) return '';
+            const k = this._n(args, 'K');
+            return this._formatVec(v.x * k, v.y * k);
+        }
+
+        vDot (args) {
+            return this._vectorBinary(args, (a, b) => a.x * b.x + a.y * b.y);
+        }
+
+        vCross (args) {
+            // 二维叉积的标量值（即 z 分量）：a.x*b.y - a.y*b.x
+            return this._vectorBinary(args, (a, b) => a.x * b.y - a.y * b.x);
+        }
+
+        vLen (args) {
+            const v = this._parseVec(args.V);
+            return v ? Math.hypot(v.x, v.y) : NaN;
+        }
+
+        vAngle (args) {
+            const a = this._parseVec(args.A);
+            const b = this._parseVec(args.B);
+            if (!a || !b) return NaN;
+            const la = Math.hypot(a.x, a.y);
+            const lb = Math.hypot(b.x, b.y);
+            if (la === 0 || lb === 0) return NaN;
+            let cos = (a.x * b.x + a.y * b.y) / (la * lb);
+            cos = Math.min(1, Math.max(-1, cos)); // 钳制浮点越界
+            return (Math.acos(cos) * 180) / Math.PI;
+        }
+
+        vNorm (args) {
+            const v = this._parseVec(args.V);
+            if (!v) return '';
+            const len = Math.hypot(v.x, v.y);
+            if (len === 0) return this._formatVec(0, 0);
+            return this._formatVec(v.x / len, v.y / len);
+        }
+
+        vRotate (args) {
+            const v = this._parseVec(args.V);
+            if (!v) return '';
+            const rad = (this._n(args, 'D') * Math.PI) / 180;
+            const c = Math.cos(rad);
+            const s = Math.sin(rad);
+            return this._formatVec(v.x * c - v.y * s, v.x * s + v.y * c);
+        }
+
+        // ============ 几何公式 ============
+
+        circleArea (args) {
+            const r = this._n(args, 'R');
+            return Math.PI * r * r;
+        }
+
+        circleCirc (args) {
+            return 2 * Math.PI * this._n(args, 'R');
+        }
+
+        triArea (args) {
+            return 0.5 * this._n(args, 'B') * this._n(args, 'H');
+        }
+
+        heron (args) {
+            const a = this._n(args, 'A');
+            const b = this._n(args, 'B');
+            const c = this._n(args, 'C');
+            if (a <= 0 || b <= 0 || c <= 0) return NaN;
+            // 严格三角不等式；浮点边界留一点容差。
+            const eps = 1e-10;
+            if (a + b <= c - eps || a + c <= b - eps || b + c <= a - eps) return NaN;
+            const s = (a + b + c) / 2;
+            const inside = Math.max(0, s * (s - a) * (s - b) * (s - c));
+            return Math.sqrt(inside);
+        }
+
+        sphereVol (args) {
+            const r = this._n(args, 'R');
+            return (4 / 3) * Math.PI * r * r * r;
+        }
+
+        sphereArea (args) {
+            const r = this._n(args, 'R');
+            return 4 * Math.PI * r * r;
+        }
+
+        // ============ 概率与高级统计 ============
+
+        mode (args) {
+            const list = this._numberList(args);
+            if (list.length === 0) return '';
+            const counts = new Map();
+            let best = 0;
+            for (const x of list) {
+                const c = (counts.get(x) || 0) + 1;
+                counts.set(x, c);
+                if (c > best) best = c;
+            }
+            if (best <= 1) return t('noMode', '无重复值'); // 所有值都只出现一次
+            const modes = [];
+            for (const [x, c] of counts) {
+                if (c === best) modes.push(this._fmtScalar(x));
+            }
+            return modes.join('、'); // 多众数全部列出
+        }
+
+        rangeOf (args) {
+            const list = this._numberList(args);
+            if (list.length === 0) return NaN;
+            return Math.max.apply(null, list) - Math.min.apply(null, list);
+        }
+
+        geoMean (args) {
+            const list = this._numberList(args);
+            if (list.length === 0) return NaN;
+            if (list.some(x => x <= 0)) return NaN; // 几何平均要求正数
+            const logSum = list.reduce((acc, x) => acc + Math.log(x), 0);
+            return Math.exp(logSum / list.length); // 用对数求和避免连乘溢出
+        }
+
+        harMean (args) {
+            const list = this._numberList(args);
+            if (list.length === 0) return NaN;
+            if (list.some(x => x === 0)) return NaN; // 含 0 时倒数无定义
+            const reciprocalSum = list.reduce((acc, x) => acc + 1 / x, 0);
+            return list.length / reciprocalSum;
+        }
+
+        weightedPick (args) {
+            if (typeof Scratch.expandedSlots !== 'function') return '';
+            const slots = Scratch.expandedSlots(args);
+            if (slots.length === 0) return '';
+            const entries = [];
+            let total = 0;
+            for (const slot of slots) {
+                const w = Math.max(0, Cast.toNumber(slot.W)); // 负权重按 0 处理
+                entries.push({item: slot.ITEM, w});
+                total += w;
+            }
+            if (total <= 0) return entries[0].item; // 权重全为 0：兜底第一项
+            let r = Math.random() * total;
+            for (const e of entries) {
+                r -= e.w;
+                if (r < 0) return e.item; // 返回选项原始值（文本/数字/布尔）
+            }
+            return entries[entries.length - 1].item;
+        }
+
+        gaussian (args) {
+            const mean = this._n(args, 'M');
+            const sd = Math.abs(this._n(args, 'S'));
+            // Box–Muller；u1 极小概率为 0，钳制避免 log(0)。
+            const u1 = Math.max(Math.random(), 1e-12);
+            const u2 = Math.random();
+            const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+            return mean + sd * z;
+        }
+
+        exponential (args) {
+            const mean = this._n(args, 'M');
+            if (mean <= 0) return NaN;
+            return -mean * Math.log(1 - Math.random()); // 逆变换采样
         }
     }
 
