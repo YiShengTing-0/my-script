@@ -148,7 +148,27 @@
         clearCards: 'remove all positioned cards',
 
         // 废弃块（不在积木栏显示，老作品照常运行）
-        joinOld: 'join [A] and [B] (legacy)'
+        joinOld: 'join [A] and [B] (legacy)',
+
+        // 补充组合形态
+        gLoopAdv: 'Loops, params & text',
+        forRange: 'for [i] from [FROM] to [TO]',
+        eachOf: 'for each [item] in [EXPAND]',
+        withValue: 'set [value] = [V] then run',
+        ifGandi: 'if running in Gandi 3.0',
+        wrap: 'wrap [EXPAND] with [LEFT] and [RIGHT]',
+        dirAngle: 'angle of direction [DIR]',
+        dirUp: 'up',
+        dirRight: 'right',
+        dirDown: 'down',
+        dirLeft: 'left',
+        language: 'current UI language',
+        addBonus: 'add [N] to bonus score',
+        bonusScore: 'bonus score',
+        gPageAdv: 'Webpage overlay',
+        showPage: 'open webpage [URL] in a stage overlay',
+        overlayShown: 'is any overlay showing?',
+        tipText: 'Demo extension: copy any block implementation into your own extension.'
     };
 
     // 'zh-cn': {} 空表必须保留，否则中文界面会回退成英文。
@@ -221,6 +241,8 @@
             this.editor = null;    // 编辑器面板上下文，非 Gandi 宿主一直为 null
             this.dataReg = null;
             this.cardLayer = null; // 坐标卡片专用的持久覆盖层（toast 用一次性层）
+            this.pageLayer = null; // 网页 iframe 专用覆盖层（需要交互，单独一层）
+            this.bonus = 0;        // 幸运分（命令编译模板里用 $$.bonus 访问）
 
             this._installDataProvider();
             this._installFrameHook();
@@ -292,6 +314,10 @@
                 color1: '#7C5CFC', // 积木底色
                 color2: '#6A48E8', // 边框
                 color3: '#5A3BD6', // 输入槽
+                // colorGradient 是 Gandi 3.0 的渐变终点（要轻，邻近色压一档）；其他编辑器忽略。
+                colorGradient: '#8E7BFF',
+                // 分类头提示：纯文本，不要放引号或尖括号；其他宿主忽略。
+                warningTipText: t('tipText', '示例扩展：任意积木的实现都可以直接复制到你自己的扩展中。'),
                 blocks: [
                     // -------- 最常用的几块直接平铺在分类最外层 --------
                     {
@@ -890,6 +916,121 @@
                     },
 
                     // ============================================================
+                    // 进阶十：循环 / 传值 / 文本 / 菜单的组合形态
+                    // ============================================================
+                    `---${t('gLoopAdv', '循环、传值与文本')}|fold-closed`,
+                    {
+                        // 数值范围循环：两个数字参数 + 一颗可拖出的循环变量椭圆。
+                        opcode: 'forRange',
+                        blockType: BlockType.LOOP,
+                        text: t('forRange', '对 [i] 从 [FROM] 到 [TO]'),
+                        arguments: {
+                            i: {type: ArgumentType.CCW_HAT_PARAMETER},
+                            FROM: {type: ArgumentType.NUMBER, defaultValue: 1},
+                            TO: {type: ArgumentType.NUMBER, defaultValue: 3}
+                        }
+                    },
+                    {
+                        // 三合一：LOOP + 可扩展槽 + 拖出参数。[EXPAND] 在积木自己那一行。
+                        opcode: 'eachOf',
+                        blockType: BlockType.LOOP,
+                        text: t('eachOf', '对 [item] 依次取 [EXPAND]'),
+                        arguments: {
+                            item: {type: ArgumentType.CCW_HAT_PARAMETER}
+                        },
+                        expandable: {
+                            slot: [{name: 'X', type: ArgumentType.STRING, defaultValue: i => String(i)}],
+                            between: '、',
+                            min: 1,
+                            max: 10,
+                            start: 3
+                        }
+                    },
+                    {
+                        // 一次性 C 形条件块也能交参数：身体只跑一次，value 椭圆读到 V。
+                        opcode: 'withValue',
+                        blockType: BlockType.CONDITIONAL,
+                        text: t('withValue', '令 [value] = [V] 并执行'),
+                        arguments: {
+                            value: {type: ArgumentType.CCW_HAT_PARAMETER},
+                            V: {type: ArgumentType.STRING, defaultValue: 'x'}
+                        }
+                    },
+                    {
+                        // 最简单的单口 CONDITIONAL：不写 branchCount（默认 1）。
+                        opcode: 'ifGandi3',
+                        blockType: BlockType.CONDITIONAL,
+                        text: t('ifGandi', '如果是 Gandi 3.0')
+                    },
+                    {
+                        // 可扩展段夹在积木中间：前后都有固定参数。
+                        opcode: 'wrap',
+                        blockType: BlockType.REPORTER,
+                        text: t('wrap', '用 [LEFT] 和 [RIGHT] 括住 [EXPAND]'),
+                        arguments: {
+                            LEFT: {type: ArgumentType.STRING, defaultValue: '【'},
+                            RIGHT: {type: ArgumentType.STRING, defaultValue: '】'}
+                        },
+                        expandable: {
+                            slot: [{name: 'PART', type: ArgumentType.STRING, defaultValue: 'x'}],
+                            between: '、',
+                            min: 1,
+                            max: 8,
+                            start: 2
+                        }
+                    },
+                    {
+                        // 静态菜单但 acceptReporters:true：圆角槽，也能塞 reporter。
+                        opcode: 'dirAngle',
+                        blockType: BlockType.REPORTER,
+                        disableMonitor: true,
+                        text: t('dirAngle', '[DIR] 方向的角度'),
+                        arguments: {
+                            DIR: {type: ArgumentType.STRING, menu: 'dirs', defaultValue: 'right'}
+                        }
+                    },
+                    {
+                        opcode: 'language',
+                        blockType: BlockType.REPORTER,
+                        text: t('language', '当前界面语言')
+                    },
+                    {
+                        // 命令的 compile 模板是语句；$$ 代表扩展实例，对应 this.bonus。
+                        opcode: 'addBonus',
+                        blockType: BlockType.COMMAND,
+                        text: t('addBonus', '幸运分加 [N]'),
+                        arguments: {
+                            N: {type: ArgumentType.NUMBER, defaultValue: 10}
+                        },
+                        compile: {
+                            js: '$$.bonus += $N'
+                        }
+                    },
+                    {
+                        opcode: 'bonusScore',
+                        blockType: BlockType.REPORTER,
+                        text: t('bonusScore', '幸运分')
+                    },
+
+                    // ============================================================
+                    // 进阶十一：舞台网页覆盖层与覆盖层状态
+                    // ============================================================
+                    `---${t('gPageAdv', '网页覆盖层')}|fold-closed`,
+                    {
+                        opcode: 'showPage',
+                        blockType: BlockType.COMMAND,
+                        text: t('showPage', '在舞台覆盖层打开网页 [URL]'),
+                        arguments: {
+                            URL: {type: ArgumentType.STRING, defaultValue: 'https://example.com'}
+                        }
+                    },
+                    {
+                        opcode: 'overlayShown',
+                        blockType: BlockType.BOOLEAN,
+                        text: t('overlayShown', '有覆盖层内容显示吗？')
+                    },
+
+                    // ============================================================
                     // 废弃积木：hideFromPalette 隐藏但保留方法，老作品照常运行。
                     // 不要直接删 opcode，否则旧存档打开会变成灰色占位块。
                     // ============================================================
@@ -918,6 +1059,16 @@
                     sprites: {
                         acceptReporters: true,
                         items: 'getSpriteMenu'
+                    },
+                    // 静态可编辑菜单：既能下拉，也允许塞入 reporter（实现需兜底未知值）。
+                    dirs: {
+                        acceptReporters: true,
+                        items: [
+                            {text: t('dirUp', '上'), value: 'up'},
+                            {text: t('dirRight', '右'), value: 'right'},
+                            {text: t('dirDown', '下'), value: 'down'},
+                            {text: t('dirLeft', '左'), value: 'left'}
+                        ]
                     }
                 }
             };
@@ -1382,6 +1533,117 @@
                 }
             }
             this.cardLayer = null;
+        }
+
+        // ==================== 进阶十：循环 / 传值 / 文本 / 菜单 ====================
+
+        forRange (args, util) {
+            const frame = util.stackFrame;
+            if (typeof frame.i === 'undefined') {
+                frame.i = Cast.toNumber(args.FROM);
+                frame.to = Cast.toNumber(args.TO);
+            } else {
+                frame.i++;
+            }
+            if (frame.i > frame.to) return; // 不开分支，循环结束
+            // 第三参把当前 i 交给身体里的 CCW_HAT_PARAMETER 椭圆。
+            util.startBranch(1, true, {i: frame.i});
+        }
+
+        eachOf (args, util) {
+            const frame = util.stackFrame;
+            if (typeof frame.items === 'undefined') {
+                frame.items = Scratch.expandedValues(args, 'X').map(v => Cast.toString(v));
+                frame.n = 0;
+            }
+            if (frame.n >= frame.items.length) return;
+            util.startBranch(1, true, {item: frame.items[frame.n++]});
+        }
+
+        withValue (args, util) {
+            // 不是循环：isLoop 传 false，身体只执行一次；value 由第三参交付。
+            util.startBranch(1, false, {value: args.V});
+        }
+
+        ifGandi3 (args, util) {
+            if (Scratch.gandi && Scratch.gandi.isGandi3) {
+                util.startBranch(1, false);
+            }
+        }
+
+        wrap (args) {
+            const parts = Scratch.expandedValues(args, 'PART')
+                .map(v => Cast.toString(v))
+                .join('、');
+            return `${Cast.toString(args.LEFT)}${parts}${Cast.toString(args.RIGHT)}`;
+        }
+
+        dirAngle (args) {
+            const angles = {up: 0, right: 90, down: 180, left: -90};
+            const dir = Cast.toString(args.DIR);
+            if (Object.prototype.hasOwnProperty.call(angles, dir)) {
+                return angles[dir];
+            }
+            // 用户塞进来的 reporter 可能是数字角度；空串或非数字时返回空，不抛异常。
+            if (dir === '') return '';
+            const n = Number(dir);
+            return Number.isNaN(n) ? '' : n;
+        }
+
+        language () {
+            return (Scratch.translate && Scratch.translate.language) || '';
+        }
+
+        addBonus (args) {
+            // 解释器路径；编译器路径使用声明里的 $$.bonus += $N 模板，结果一致。
+            this.bonus += Cast.toNumber(args.N);
+        }
+
+        bonusScore () {
+            return this.bonus;
+        }
+
+        // ==================== 进阶十一：网页覆盖层 ====================
+
+        showPage (args) {
+            const stage = Scratch.gandi && Scratch.gandi.stage;
+            if (!stage || typeof stage.addOverlay !== 'function') return;
+
+            if (!this.pageLayer) {
+                try {
+                    // iframe 要接收交互，这一层必须 interactive:true。
+                    this.pageLayer = stage.addOverlay({
+                        scale: true,
+                        interactive: true,
+                        name: `${ID}-page`
+                    });
+                } catch (e) {
+                    this.pageLayer = null;
+                }
+            }
+            const layer = this.pageLayer;
+            if (!layer) return;
+
+            layer.replaceChildren();
+            const frame = document.createElement('iframe');
+            frame.src = Cast.toString(args.URL);
+            Object.assign(frame.style, {
+                position: 'absolute',
+                left: '24px',
+                top: '20px',
+                width: 'calc(100% - 48px)',
+                height: 'calc(100% - 40px)',
+                border: '0',
+                borderRadius: '10px',
+                background: '#ffffff'
+            });
+            layer.appendChild(frame);
+        }
+
+        overlayShown () {
+            const hasCard = Boolean(this.cardLayer && this.cardLayer.childElementCount > 0);
+            const hasPage = Boolean(this.pageLayer && this.pageLayer.childElementCount > 0);
+            return hasCard || hasPage;
         }
 
         // ==================== 废弃积木（保留实现，不再显示在积木栏） ====================
